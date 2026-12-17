@@ -28,4 +28,4 @@ The answer is one `found` string: one finding per line, each starting `Major: ux
 ## Used by
 
 - `review-handler` 0.20.0 and later: every pull request review adds the UX lines to its non-critical problems.
-- `issue-creation` (rein-issue-creation#85, not merged yet): a feature request or a design gets the UX gaps added to its body before the issue opens.
+- `issue-creation` 0.8.0 and later: a feature request or a design gets the UX gaps added to its body before the issue opens.
