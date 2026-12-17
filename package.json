@@ -1,0 +1,22 @@
+{
+  "name": "ux-review",
+  "version": "0.1.0",
+  "description": "Review a pull request, a ticket or a ticket draft with a UX view: the user task, every UI state, feedback, wording, accessibility, safe destructive actions and design-system consistency.",
+  "license": "MIT",
+  "private": true,
+  "repository": "github:tupe12334/rein-ux-review",
+  "keywords": [
+    "rein",
+    "ux",
+    "code-review",
+    "issues"
+  ],
+  "files": [
+    "**/*.rein",
+    "README.md",
+    "rein.json"
+  ],
+  "engines": {
+    "rein": "^0.1.2"
+  }
+}

@@ -1,0 +1,59 @@
+interface Input {
+  /** The link of a GitHub issue or a Jira ticket, or the absolute path of a
+   * ticket draft file. */
+  ticket: string;
+}
+
+interface Spec {
+  /** Does the ticket name the user, the task they want to finish, and the
+   * entry point where they start it? */
+  user_task: boolean;
+  /** Does the ticket say what the person sees in each state: loading,
+   * empty, error, partial and success? */
+  states: boolean;
+  /** Does the ticket say what feedback each action gives, and how a person
+   * recovers from each error? */
+  feedback: boolean;
+  /** Does the ticket give the user-facing text, or say who writes it, in
+   * plain words with the same word for one thing? */
+  language: boolean;
+  /** Does the ticket ask for keyboard use, screen-reader labels, text
+   * alternatives and enough contrast, or point to the app's accessibility
+   * rule? */
+  access: boolean;
+  /** Does the ticket say how a delete, overwrite, send or pay action is
+   * confirmed or undone? Yes when it adds none. */
+  destructive: boolean;
+  /** Does the ticket point to a design, a mockup or the existing components
+   * and patterns to reuse? */
+  design_ref: boolean;
+  /** Does the ticket give acceptance criteria that a person can test from
+   * the UI? */
+  testable: boolean;
+  /** Each failed fact above, one line each: the fact name, the gap in the
+   * ticket, and the question or line to add. `-` when every fact passed. */
+  details: string;
+}
+
+/**
+ * Review a ticket or a ticket draft with a UX view, before anyone builds it.
+ * A finding is a gap in the ticket, not in code: the line names what to add.
+ * A ticket with no user task or no testable criteria is Major. Every other
+ * gap is Minor.
+ */
+export default async function reviewTicket({ ticket }: Input) {
+  /** What UX gaps does the ticket leave open? */
+  const spec: Spec = await request(`Read ${ticket} and its comments: gh
+    issue view for a GitHub issue, the Jira tools for a Jira ticket, or your
+    file-reading tool for a draft file. Read the screens of the app that it
+    changes when the repository is at hand, and use the ux skills that fit,
+    such as form-field-ux, feedback-state-ux, empty-state-ux,
+    destructive-action-ux, navigation-ia-ux, onboarding-ux and
+    clear-language-ux. Change nothing.
+    Answer the whole Spec struct as one JSON object with every field.`);
+
+  return `Set found to one line per failed fact in these details, or "-"
+    when it is "-": ${spec.details}
+    Start the lines for user_task and testable with "Major: ux:", and every
+    other line with "Minor: ux:".`;
+}

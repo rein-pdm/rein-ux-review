@@ -1,0 +1,46 @@
+import { reviewPr } from "./review_pr";
+import { reviewTicket } from "./review_ticket";
+
+interface Input {
+  /** What to review: the link of a GitHub pull request, the link of a GitHub
+   * issue or a Jira ticket, or the absolute path of a file that holds a
+   * ticket draft that is not created yet. */
+  target: string;
+}
+
+interface Scope {
+  /** `pr` for a pull request link. `ticket` for an issue link, a Jira ticket
+   * link or key, or a ticket draft file. */
+  kind: "pr" | "ticket";
+  /** Does the target add or change something that a person sees or does: a
+   * screen, a page, a component, a form, a flow, an email, a CLI prompt or
+   * message, or the text of any of them? No for backend-only, infra-only,
+   * test-only and docs-only work that a user never meets. */
+  has_ux: boolean;
+}
+
+/**
+ * Review one pull request or one ticket with a UX view, and return the
+ * findings as lines that start with "Major: ux:" or "Minor: ux:", or `-`.
+ * Never changes code and never posts: the caller decides where the lines go.
+ * A UX finding never blocks alone, so no line is critical.
+ */
+@timeout("30m")
+export default async function main({ target }: Input) {
+  /** Is the target a pull request or a ticket, and does it touch UX? */
+  const scope: Scope = await request(`Read ${target}: for a pull request
+    link, gh pr view and gh pr diff; for a GitHub issue link, gh issue view
+    with its comments; for a Jira ticket, the Jira tools; for a file path,
+    the file with your file-reading tool.
+    Answer the whole Scope struct as one JSON object with every field.`);
+
+  if (!scope.has_ux) {
+    return `Set found to -.`;
+  }
+
+  if (scope.kind === "pr") {
+    return reviewPr(pr=target);
+  }
+
+  return reviewTicket(ticket=target);
+}

@@ -1,0 +1,63 @@
+interface Input {
+  /** The link of the pull request to review. */
+  pr: string;
+}
+
+interface Ux {
+  /** Can a person finish the main task of the change in a clear path: the
+   * entry point is easy to find, each step says what comes next, and no
+   * dead end or needless step is left? */
+  task_flow: boolean;
+  /** Does every new or changed view handle its loading, empty, error,
+   * partial and success states, each with a clear message and a way on? */
+  states: boolean;
+  /** Does each action give quick feedback: a pressed state, progress for a
+   * slow action, a result message, and an error that says how to recover? */
+  feedback: boolean;
+  /** Is the new text clear: plain words, the same word for one thing, labels
+   * that say what a control does, and no internal jargon or raw error
+   * codes? */
+  language: boolean;
+  /** Can a person use it with a keyboard and a screen reader: focus order
+   * and a visible focus ring, labels on every control and field, text
+   * alternatives for images and icons, enough contrast, and no meaning by
+   * color only? */
+  access: boolean;
+  /** Do delete, overwrite, send and pay actions ask to confirm or offer an
+   * undo, and say what they change? Yes when the change adds none. */
+  destructive: boolean;
+  /** Does the change use the components, tokens and patterns that the app
+   * already has, so the same thing looks and acts the same everywhere? */
+  consistent: boolean;
+  /** Each failed fact above, one line each: the fact name, the file and
+   * line, the problem a person meets, and the fix. `-` when every fact
+   * passed. */
+  details: string;
+}
+
+/**
+ * Review the UX of a pull request from its diff, its body, its screenshots
+ * and the app code around the change. Severity is decided here: a person who
+ * can not finish the task, or can not use it with a keyboard or a screen
+ * reader, is Major. Every other gap is Minor.
+ */
+export default async function reviewPr({ pr }: Input) {
+  /** What UX problems does a person meet in this change? */
+  const ux: Ux = await request(
+    delegate(model=`expert role, in a new agent session for ${pr} only`,
+      task=`Review only ${pr} with a UX view. Change no code and post
+      nothing. Read the diff, the body, the comments, every screenshot and
+      video in them, and the app code around the change. Use the ux skills
+      that fit the change, such as form-field-ux, feedback-state-ux,
+      loading-state-ux, empty-state-ux, destructive-action-ux,
+      modal-dialog-ux, navigation-ia-ux, keyboard-focus-ux, clear-language-ux
+      and text-alternative-ux. Judge only what the pull request adds or
+      changes.
+      Answer the whole Ux struct as one JSON object with every field.`),
+  );
+
+  return `Set found to one line per failed fact in these details, or "-"
+    when it is "-": ${ux.details}
+    Start the lines for task_flow and access with "Major: ux:", and every
+    other line with "Minor: ux:".`;
+}
