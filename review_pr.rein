@@ -58,6 +58,8 @@ export default async function reviewPr({ pr }: Input) {
 
   return `Set found to one line per failed fact in these details, or "-"
     when it is "-": ${ux.details}
-    Start the lines for task_flow and access with "Major: ux: ", and every
-    other line with "Minor: ux: ", then the detail line as it is.`;
+    Pick the severity by the fact name, the second field of the detail line
+    after "<where>:": a line whose fact name is task_flow or access starts
+    with "Major: ux: ", and every other line with "Minor: ux: ". Then write
+    the detail line as it is.`;
 }

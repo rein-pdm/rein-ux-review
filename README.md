@@ -23,7 +23,7 @@ The only input is `target`. It takes:
 - a pull request link: the review reads the diff, the screenshots and the app code around the change, and finds problems a person meets.
 - an issue link, a Jira ticket, or the path of a ticket draft file: the review finds the UX gaps that the ticket leaves open, before anyone builds it.
 
-The answer is one `found` string: `-`, or one finding per line, `<Severity>: ux: <where>: <problem> Fix: <fix>`. Severity is `Major` or `Minor`. Where is `<file>:<line>`, `<file>`, or `-` for a ticket. It is the `Findings` grammar of review-handler's `findings.schema.json`, and the caller checks it. Work that a user never meets returns `-`. A UX finding never blocks alone, so no line is critical.
+The answer is one `found` string: `-`, or one UX finding per line in the `Findings` grammar of review-handler's `findings.schema.json` (review-handler 0.26.0 and later), with `ux` as the check. The doc comment of `main` in `main.rein` states the line, and the caller checks it. Work that a user never meets returns `-`. A UX finding never blocks alone, so no line is critical.
 
 ## Used by
 
