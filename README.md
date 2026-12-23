@@ -5,7 +5,7 @@ A [Rein](https://github.com/tupe12334/rein) program. It reviews one pull request
 ## Install
 
 ```sh
-rein install -g github:tupe12334/rein-ux-review#v0.1.0
+rein install -g github:tupe12334/rein-ux-review#v0.2.0
 ```
 
 ## Use
@@ -27,5 +27,5 @@ The answer is one `found` string: `-`, or one finding per line, `<Severity>: ux:
 
 ## Used by
 
-- `review-handler` 0.20.0 and later: every pull request review adds the UX lines to its non-critical problems.
+- `review-handler` 0.20.0 and later: every pull request review adds the UX lines to its non-critical problems. A review-handler that types `found` as `Findings` refuses the old line format, so it needs ux-review 0.2.0 or later.
 - `issue-creation` 0.8.0 and later: a feature request or a design gets the UX gaps added to its body before the issue opens.
