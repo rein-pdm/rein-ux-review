@@ -21,7 +21,9 @@ interface Scope {
 
 /**
  * Review one pull request or one ticket with a UX view, and return the
- * findings as lines that start with "Major: ux:" or "Minor: ux:", or `-`.
+ * findings as lines "<Severity>: ux: <where>: <problem> Fix: <fix>", where
+ * Severity is Major or Minor and where is <file>:<line>, <file> or `-`, or
+ * `-` for no finding.
  * Never changes code and never posts: the caller decides where the lines go.
  * A UX finding never blocks alone, so no line is critical.
  */
