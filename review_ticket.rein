@@ -30,8 +30,9 @@ interface Spec {
   /** Does the ticket give acceptance criteria that a person can test from
    * the UI? */
   testable: boolean;
-  /** Each failed fact above, one line each: the fact name, the gap in the
-   * ticket, and the question or line to add. `-` when every fact passed. */
+  /** Each failed fact above, one line each: "<fact name>: <the gap in the
+   * ticket> Fix: <the question or line to add>". `-` when every fact
+   * passed. */
   details: string;
 }
 
@@ -54,6 +55,8 @@ export default async function reviewTicket({ ticket }: Input) {
 
   return `Set found to one line per failed fact in these details, or "-"
     when it is "-": ${spec.details}
-    Start the lines for user_task and testable with "Major: ux:", and every
-    other line with "Minor: ux:".`;
+    Pick the severity by the fact name, the first field of the detail line:
+    a line whose fact name is user_task or testable starts with
+    "Major: ux: -: ", and every other line with "Minor: ux: -: ", where the
+    - says the finding has no file. Then write the detail line as it is.`;
 }

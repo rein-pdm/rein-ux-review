@@ -29,9 +29,10 @@ interface Ux {
   /** Does the change use the components, tokens and patterns that the app
    * already has, so the same thing looks and acts the same everywhere? */
   consistent: boolean;
-  /** Each failed fact above, one line each: the fact name, the file and
-   * line, the problem a person meets, and the fix. `-` when every fact
-   * passed. */
+  /** Each failed fact above, one line each: "<where>: <fact name>: <the
+   * problem a person meets> Fix: <the fix>". Where is <file>:<line>,
+   * <file> when no one line fits, or - when no file fits. `-` when every
+   * fact passed. */
   details: string;
 }
 
@@ -58,6 +59,9 @@ export default async function reviewPr({ pr }: Input) {
 
   return `Set found to one line per failed fact in these details, or "-"
     when it is "-": ${ux.details}
-    Start the lines for task_flow and access with "Major: ux:", and every
-    other line with "Minor: ux:".`;
+    Pick the severity by the fact name: the word right after the first
+    ": " (a colon and a space) of the detail line. A colon inside <where>,
+    as in file.ts:12, has no space after it. A line whose fact name is
+    task_flow or access starts with "Major: ux: ", and every other line
+    with "Minor: ux: ". Then write the detail line as it is.`;
 }

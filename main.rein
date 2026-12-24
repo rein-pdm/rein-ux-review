@@ -21,7 +21,13 @@ interface Scope {
 
 /**
  * Review one pull request or one ticket with a UX view, and return the
- * findings as lines that start with "Major: ux:" or "Minor: ux:", or `-`.
+ * findings as `found`: the single value `-` when nothing is found, or one
+ * line per finding, "<Severity>: ux: <where>: <problem> Fix: <fix>".
+ * Severity is Major or Minor. Where is <file>:<line> or <file>, or `-` when
+ * the finding has no file (a ticket). This is the only statement of the line
+ * in this repo; its source is the `Findings` type of review-handler's
+ * findings.schema.json (review-handler 0.26.0 and later), and the caller
+ * checks each line against it.
  * Never changes code and never posts: the caller decides where the lines go.
  * A UX finding never blocks alone, so no line is critical.
  */
