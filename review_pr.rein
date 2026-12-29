@@ -62,7 +62,8 @@ export default async function reviewPr({ pr }: Input) {
       modal-dialog-ux, navigation-ia-ux, keyboard-focus-ux, clear-language-ux,
       text-alternative-ux and content-hierarchy-ux. Judge only what the pull
       request adds or changes. For info_load, judge the whole screen that the
-      pull request touches, also the parts that it did not change.
+      pull request touches, also the parts that it did not change, and let
+      its fix name the item and say remove, shorten or move behind a link.
       Answer the whole Ux struct as one JSON object with every field.`),
   );
 
