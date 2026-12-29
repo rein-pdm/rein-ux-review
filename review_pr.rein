@@ -59,9 +59,10 @@ export default async function reviewPr({ pr }: Input) {
       video in them, and the app code around the change. Use the ux skills
       that fit the change, such as form-field-ux, feedback-state-ux,
       loading-state-ux, empty-state-ux, destructive-action-ux,
-      modal-dialog-ux, navigation-ia-ux, keyboard-focus-ux, clear-language-ux
-      and text-alternative-ux. Judge only what the pull request adds or
-      changes.
+      modal-dialog-ux, navigation-ia-ux, keyboard-focus-ux, clear-language-ux,
+      text-alternative-ux and content-hierarchy-ux. Judge only what the pull
+      request adds or changes. For info_load, judge the whole screen that the
+      pull request touches, also the parts that it did not change.
       Answer the whole Ux struct as one JSON object with every field.`),
   );
 
