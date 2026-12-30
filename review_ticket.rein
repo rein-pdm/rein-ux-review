@@ -34,6 +34,10 @@ interface Spec {
   /** Does the ticket give acceptance criteria that a person can test from
    * the UI? */
   testable: boolean;
+  /** Does the ticket, with its mockup, show on each screen only what the
+   * person needs for the task, with a reason for each item? Yes when the
+   * ticket adds or changes no shown information. */
+  info_load: boolean;
   /** Each failed fact above, one line each: "<fact name>: <the gap in the
    * ticket> Fix: <the question or line to add>". `-` when every fact
    * passed. */
@@ -75,7 +79,9 @@ export default async function reviewTicket({ ticket }: Input) {
   /** Do the first and the second half pass? */
   const first_half = task_states && feedback_words;
   const second_half = access_actions && design_testable;
-  const all_pass = first_half && second_half;
+  /** Does the information load pass too? */
+  const gaps_closed = second_half && spec.info_load;
+  const all_pass = first_half && gaps_closed;
 
   if (all_pass) {
     return `Set found to -.`;

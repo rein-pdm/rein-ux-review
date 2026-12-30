@@ -1,6 +1,7 @@
 import { Failure } from "./failure.struct";
 import { notChecked } from "./errors";
 import { findingLines } from "./finding_lines";
+import { reviewBrief } from "./review_pr/review_brief";
 
 interface Input {
   /** The link of the pull request to review. */
@@ -33,6 +34,14 @@ interface Ux {
   /** Does the change use the components, tokens and patterns that the app
    * already has, so the same thing looks and acts the same everywhere? */
   consistent: boolean;
+  /** Does each screen that the change touches show only what the person
+   * needs for the task or decision on that screen? No when an item does not
+   * help that task: internal data (such as file paths, raw IDs or system
+   * internals), the same information twice, or detail that belongs behind a
+   * link or an expandable part. An item passes when the person acts on it or
+   * decides with it. An ID or a path passes when it is what the person came
+   * for. */
+  info_load: boolean;
   /** Each failed fact above, one line each: "<where>: <fact name>: <the
    * problem a person meets> Fix: <the fix>". Where is <file>:<line>,
    * <file> when no one line fits, or - when no file fits. `-` when every
@@ -50,15 +59,7 @@ export default async function reviewPr({ pr }: Input) {
   /** What UX problems does a person meet in this change? */
   const ux: Ux = await request(
     delegate(model=`expert role, in a new agent session for ${pr} only`,
-      task=`Review only ${pr} with a UX view. Change no code and post
-      nothing. Read the diff, the body, the comments, every screenshot and
-      video in them, and the app code around the change. Use the ux skills
-      that fit the change, such as form-field-ux, feedback-state-ux,
-      loading-state-ux, empty-state-ux, destructive-action-ux,
-      modal-dialog-ux, navigation-ia-ux, keyboard-focus-ux, clear-language-ux
-      and text-alternative-ux. Judge only what the pull request adds or
-      changes.
-      Answer the whole Ux struct as one JSON object with every field.`),
+      task=reviewBrief(pr=pr)),
   );
 
   /** Did the read of the UX facts stop on a failed command? */
@@ -76,9 +77,11 @@ export default async function reviewPr({ pr }: Input) {
   /** Do the access and the destructive actions pass, and the consistency? */
   const access_actions = ux.access && ux.destructive;
   const consistent = access_actions && ux.consistent;
+  /** Does the information load pass too? */
+  const second_half = consistent && ux.info_load;
   /** Do the first and the second half pass? */
   const first_half = flow_states && feedback_words;
-  const all_pass = first_half && consistent;
+  const all_pass = first_half && second_half;
 
   if (all_pass) {
     return `Set found to -.`;

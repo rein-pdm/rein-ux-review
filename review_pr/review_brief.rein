@@ -1,0 +1,19 @@
+interface Input {
+  /** The link of the pull request to review. */
+  pr: string;
+}
+
+/** The task of the separate session that reviews one pull request. */
+export default function reviewBrief({ pr }: Input) {
+  return `Review only ${pr} with a UX view. Change no code and post
+  nothing. Read the diff, the body, the comments, every screenshot and
+  video in them, and the app code around the change. Use the ux skills
+  that fit the change, such as form-field-ux, feedback-state-ux,
+  loading-state-ux, empty-state-ux, destructive-action-ux,
+  modal-dialog-ux, navigation-ia-ux, keyboard-focus-ux, clear-language-ux,
+  text-alternative-ux and content-hierarchy-ux. Judge only what the pull
+  request adds or changes. For info_load, judge the whole screen that the
+  pull request touches, also the parts that it did not change, and let
+  its fix name the item and say remove, shorten or move behind a link.
+  Answer the whole Ux struct as one JSON object with every field.`;
+}
