@@ -30,6 +30,10 @@ interface Spec {
   /** Does the ticket give acceptance criteria that a person can test from
    * the UI? */
   testable: boolean;
+  /** Does the ticket, with its mockup, show on each screen only what the
+   * person needs for the task, with a reason for each item? Yes when the
+   * ticket adds or changes no shown information. */
+  info_load: boolean;
   /** Each failed fact above, one line each: "<fact name>: <the gap in the
    * ticket> Fix: <the question or line to add>". `-` when every fact
    * passed. */

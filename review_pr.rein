@@ -29,6 +29,14 @@ interface Ux {
   /** Does the change use the components, tokens and patterns that the app
    * already has, so the same thing looks and acts the same everywhere? */
   consistent: boolean;
+  /** Does each screen that the change touches show only what the person
+   * needs for the task or decision on that screen? No when an item does not
+   * help that task: internal data (such as file paths, raw IDs or system
+   * internals), the same information twice, or detail that belongs behind a
+   * link or an expandable part. An item passes when the person acts on it or
+   * decides with it. An ID or a path passes when it is what the person came
+   * for. */
+  info_load: boolean;
   /** Each failed fact above, one line each: "<where>: <fact name>: <the
    * problem a person meets> Fix: <the fix>". Where is <file>:<line>,
    * <file> when no one line fits, or - when no file fits. `-` when every
@@ -51,9 +59,11 @@ export default async function reviewPr({ pr }: Input) {
       video in them, and the app code around the change. Use the ux skills
       that fit the change, such as form-field-ux, feedback-state-ux,
       loading-state-ux, empty-state-ux, destructive-action-ux,
-      modal-dialog-ux, navigation-ia-ux, keyboard-focus-ux, clear-language-ux
-      and text-alternative-ux. Judge only what the pull request adds or
-      changes.
+      modal-dialog-ux, navigation-ia-ux, keyboard-focus-ux, clear-language-ux,
+      text-alternative-ux and content-hierarchy-ux. Judge only what the pull
+      request adds or changes. For info_load, judge the whole screen that the
+      pull request touches, also the parts that it did not change, and let
+      its fix name the item and say remove, shorten or move behind a link.
       Answer the whole Ux struct as one JSON object with every field.`),
   );
 

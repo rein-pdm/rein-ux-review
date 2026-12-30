@@ -5,7 +5,7 @@ A [Rein](https://github.com/tupe12334/rein) program. It reviews one pull request
 ## Install
 
 ```sh
-rein install -g github:tupe12334/rein-ux-review#v0.2.1
+rein install -g github:tupe12334/rein-ux-review#v0.3.0
 ```
 
 ## Use
@@ -20,7 +20,7 @@ const ux: Ux = await uxReview(target=pr);
 
 The only input is `target`. It takes:
 
-- a pull request link: the review reads the diff, the screenshots and the app code around the change, and finds problems a person meets.
+- a pull request link: the review reads the diff, the screenshots and the app code around the change, and finds problems a person meets. The information check covers the whole touched screen, also the parts the change did not touch.
 - an issue link, a Jira ticket, or the path of a ticket draft file: the review finds the UX gaps that the ticket leaves open, before anyone builds it.
 
 The answer is one `found` string: `-`, or one UX finding per line in the `Findings` grammar of review-handler's `findings.schema.json` (review-handler 0.26.0 and later), with `ux` as the check. The doc comment of `main` in `main.rein` states the line, and the caller checks it. Work that a user never meets returns `-`. A UX finding never blocks alone, so no line is critical.
