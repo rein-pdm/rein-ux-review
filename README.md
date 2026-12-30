@@ -29,3 +29,7 @@ The answer is one `found` string: `-`, or one UX finding per line in the `Findin
 
 - `review-handler` 0.20.0 and later: every pull request review adds the UX lines to its non-critical problems. A review-handler that types `found` as `Findings` refuses the old line format, so it needs ux-review 0.2.0 or later.
 - `issue-creation` 0.8.0 and later: a feature request or a design gets the UX gaps added to its body before the issue opens.
+
+## License
+
+[PolyForm Shield 1.0.0](LICENSE).
