@@ -1,3 +1,7 @@
+import { Failure } from "./failure.struct";
+import { notChecked } from "./errors";
+import { findingLines } from "./finding_lines";
+
 interface Input {
   /** The link of the pull request to review. */
   pr: string;
@@ -38,9 +42,9 @@ interface Ux {
 
 /**
  * Review the UX of a pull request from its diff, its body, its screenshots
- * and the app code around the change. Severity is decided here: a person who
- * can not finish the task, or can not use it with a keyboard or a screen
- * reader, is Major. Every other gap is Minor.
+ * and the app code around the change. The severity rule is in
+ * finding_lines.rein: a person who can not finish the task, or can not use
+ * it with a keyboard or a screen reader, is Major.
  */
 export default async function reviewPr({ pr }: Input) {
   /** What UX problems does a person meet in this change? */
@@ -57,11 +61,28 @@ export default async function reviewPr({ pr }: Input) {
       Answer the whole Ux struct as one JSON object with every field.`),
   );
 
-  return `Set found to one line per failed fact in these details, or "-"
-    when it is "-": ${ux.details}
-    Pick the severity by the fact name: the word right after the first
-    ": " (a colon and a space) of the detail line. A colon inside <where>,
-    as in file.ts:12, has no space after it. A line whose fact name is
-    task_flow or access starts with "Major: ux: ", and every other line
-    with "Minor: ux: ". Then write the detail line as it is.`;
+  /** Did the read of the UX facts stop on a failed command? */
+  const failed: Failure = await request(`Did the UX read of ${pr} stop on a
+    failed command? Answer the Failure struct.`);
+
+  if (failed.failure_kind === "command_failed") {
+    return notChecked(target=pr, command=failed.command,
+      error_text=failed.error_text, run_code=failed.run_code);
+  }
+
+  /** Do the flow and the states pass, and the feedback and the wording? */
+  const flow_states = ux.task_flow && ux.states;
+  const feedback_words = ux.feedback && ux.language;
+  /** Do the access and the destructive actions pass, and the consistency? */
+  const access_actions = ux.access && ux.destructive;
+  const consistent = access_actions && ux.consistent;
+  /** Do the first and the second half pass? */
+  const first_half = flow_states && feedback_words;
+  const all_pass = first_half && consistent;
+
+  if (all_pass) {
+    return `Set found to -.`;
+  }
+
+  return findingLines(details=ux.details, kind="pr");
 }

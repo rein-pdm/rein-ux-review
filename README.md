@@ -5,7 +5,7 @@ A [Rein](https://github.com/tupe12334/rein) program. It reviews one pull request
 ## Install
 
 ```sh
-rein install -g github:tupe12334/rein-ux-review#v0.2.0
+rein install -g github:tupe12334/rein-ux-review#v0.4.0
 ```
 
 ## Use
@@ -23,7 +23,7 @@ The only input is `target`. It takes:
 - a pull request link: the review reads the diff, the screenshots and the app code around the change, and finds problems a person meets.
 - an issue link, a Jira ticket, or the path of a ticket draft file: the review finds the UX gaps that the ticket leaves open, before anyone builds it.
 
-The answer is one `found` string: `-`, or one UX finding per line in the `Findings` grammar of review-handler's `findings.schema.json` (review-handler 0.26.0 and later), with `ux` as the check. The doc comment of `main` in `main.rein` states the line, and the caller checks it. Work that a user never meets returns `-`. A UX finding never blocks alone, so no line is critical.
+The answer is one `found` string: `-`, or one UX finding per line in the `Findings` grammar of review-handler's `findings.schema.json` (review-handler 0.26.0 and later), with `ux` as the check. The doc comment of `main` in `main.rein` states the line, and the caller checks it. Work that a user never meets returns `-`. A UX finding never blocks alone, so no line is critical. When a read fails, or a fact is false with no detail, the line is `Minor: ux: not checked: ...`, so a review that could not finish never reads as clean.
 
 ## Used by
 

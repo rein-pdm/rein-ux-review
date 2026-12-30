@@ -1,0 +1,22 @@
+interface Input {
+  /** The link, the key or the path of the target that could not be read. */
+  target: string;
+  /** The failed command, with no secrets in it. */
+  command: string;
+  /** The first error line of the failed command, at most 200 characters. */
+  error_text: string;
+  /** The run code of the review. */
+  run_code: string;
+}
+
+/**
+ * The one text of a review whose read of the target failed. The fault is
+ * ours, so the line is Minor and never blocks alone. The cause must be one
+ * line: a newline in error_text is not allowed.
+ */
+export default function notChecked({ target, command, error_text,
+  run_code }: Input) {
+  return `Set found to this one line, written as one line and nothing else:
+  Minor: ux: not checked: we could not read ${target}. Command: ${command}.
+  Error: ${error_text}. Run code: ${run_code}. Fix: run the review again.`;
+}
