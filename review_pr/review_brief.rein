@@ -15,5 +15,7 @@ export default function reviewBrief({ pr }: Input) {
   request adds or changes. For info_load, judge the whole screen that the
   pull request touches, also the parts that it did not change, and let
   its fix name the item and say remove, shorten or move behind a link.
+  When a command fails and you can not read the pull request, set
+  failure_kind to command_failed: never answer as if you had read it.
   Answer the whole Ux struct as one JSON object with every field.`;
 }

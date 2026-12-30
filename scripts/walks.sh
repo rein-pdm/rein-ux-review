@@ -8,13 +8,16 @@ BAD='{"failure_kind":"command_failed","command":"gh pr view","error_text":"BOOM"
 PR='task_flow states feedback language access destructive consistent info_load'
 TICKET='user_task states feedback language access destructive design_ref testable info_load'
 
-# facts <all facts> <the false fact, or -> <details>: the struct as JSON.
+# facts <all facts> <the false fact, or -> <details> [read]: the JSON struct.
+# Only the pull request struct holds the result of its own read.
 facts() {
   json=
   for f in $1; do
     [ "$f" = "$2" ] && v=false || v=true
     json="$json\"$f\":$v,"
   done
+  read_part=${4:-$NONE}
+  [ "$1" = "$PR" ] && json="$json$(printf '%s' "$read_part" | tr -d '{}'),"
   printf '{%s"details":"%s"}' "$json" "$3"
 }
 # walk <name> <text the end must hold> <answer>...
@@ -26,29 +29,29 @@ walk() {
   then echo "ok: $name"
   else echo "FAIL: $name"; echo "$out"; fail=1; fi
 }
-# paths <pr|ticket> <key of the facts> <key of the failed read> <all facts>
+# paths <pr|ticket> <key of the facts> <all facts> [key of the failed read]
 paths() {
-  kind=$1 key=$2 read=$3 all=$4
+  kind=$1 key=$2 all=$3 read=$4
   scope="main.scope={\"kind\":\"$kind\",\"has_ux\":true}"
   walk "$kind: failed read in main" 'not checked: we could not read T.' \
     --answer "$scope" --answer "main.failed=$BAD"
   walk "$kind: failed read in the review" 'not checked: we could not read T.' \
     --answer "$scope" --answer "main.failed=$NONE" \
-    --answer "$key=$(facts "$all" - -)" --answer "$read=$BAD"
+    --answer "$key=$(facts "$all" - - "$BAD")" ${read:+--answer "$read=$BAD"}
   walk "$kind: every fact true is clean" 'Set found to -.' \
     --answer "$scope" --answer "main.failed=$NONE" \
-    --answer "$key=$(facts "$all" - -)" --answer "$read=$NONE"
+    --answer "$key=$(facts "$all" - -)" ${read:+--answer "$read=$NONE"}
   for fact in $all; do
     walk "$kind: $fact false is a finding" "Failed facts: DETAIL-$fact" \
       --answer "$scope" --answer "main.failed=$NONE" \
       --answer "$key=$(facts "$all" "$fact" "DETAIL-$fact")" \
-      --answer "$read=$NONE"
+      ${read:+--answer "$read=$NONE"}
   done
   walk "$kind: a false fact with no detail" 'a UX fact failed with no detail' \
     --answer "$scope" --answer "main.failed=$NONE" \
-    --answer "$key=$(facts "$all" info_load -)" --answer "$read=$NONE"
+    --answer "$key=$(facts "$all" info_load -)" ${read:+--answer "$read=$NONE"}
 }
 
-paths pr review_pr.ux review_pr.failed "$PR"
-paths ticket review_ticket.spec review_ticket.failed "$TICKET"
+paths pr review_pr.ux "$PR"
+paths ticket review_ticket.spec "$TICKET" review_ticket.failed
 exit $fail

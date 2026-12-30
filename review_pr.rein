@@ -1,4 +1,3 @@
-import { Failure } from "./failure.struct";
 import { notChecked } from "./errors";
 import { findingLines } from "./finding_lines";
 import { reviewBrief } from "./review_pr/review_brief";
@@ -47,6 +46,20 @@ interface Ux {
    * <file> when no one line fits, or - when no file fits. `-` when every
    * fact passed. */
   details: string;
+  /** Did a read of this review stop on a failed command? Only the session
+   * that ran the reads can know it, so the fields of failure.struct.rein
+   * are a part of this answer. A struct can not hold a struct. */
+  failure_kind: "none" | "command_failed";
+  /** The failed command, with no secrets in it. `-` when none. */
+  command: string;
+  /** The first error line only, at most 200 characters. Replace each token,
+   * password, key, cookie and URL credential with [redacted]. Never paste raw
+   * command output. `-` when none. */
+  error_text: string;
+  /** The run code: run `echo "$CLAUDE_CODE_SESSION_ID"` and write what it
+   * prints, never the variable name. When it prints nothing, run
+   * `date -u +%Y%m%dT%H%M%SZ` and write that. `-` when none. */
+  run_code: string;
 }
 
 /**
@@ -62,13 +75,9 @@ export default async function reviewPr({ pr }: Input) {
       task=reviewBrief(pr=pr)),
   );
 
-  /** Did the read of the UX facts stop on a failed command? */
-  const failed: Failure = await request(`Did the UX read of ${pr} stop on a
-    failed command? Answer the Failure struct.`);
-
-  if (failed.failure_kind === "command_failed") {
-    return notChecked(target=pr, command=failed.command,
-      error_text=failed.error_text, run_code=failed.run_code);
+  if (ux.failure_kind === "command_failed") {
+    return notChecked(target=pr, command=ux.command,
+      error_text=ux.error_text, run_code=ux.run_code);
   }
 
   /** Do the flow and the states pass, and the feedback and the wording? */
