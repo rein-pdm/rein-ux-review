@@ -1,0 +1,19 @@
+/**
+ * Did a read of this review stop on a failed command?
+ */
+export default interface Failure {
+  /** command_failed when a command failed, so that the read could not go on.
+   * A search with no match or another expected non-zero exit is not a
+   * failure. */
+  failure_kind: "none" | "command_failed";
+  /** The failed command, with no secrets in it. `-` when none. */
+  command: string;
+  /** The first error line only, at most 200 characters. Replace each token,
+   * password, key, cookie and URL credential with [redacted]. Never paste raw
+   * command output. `-` when none. */
+  error_text: string;
+  /** The run code: run `echo "$CLAUDE_CODE_SESSION_ID"` and write what it
+   * prints, never the variable name. When it prints nothing, run
+   * `date -u +%Y%m%dT%H%M%SZ` and write that. `-` when none. */
+  run_code: string;
+}

@@ -1,0 +1,29 @@
+interface Input {
+  /** The failed facts, one line each, as the review wrote them, or `-`. */
+  details: string;
+  /** `pr` for a pull request, whose detail lines have their own <where>.
+   * `ticket` for a ticket, whose lines get `-` as their place. */
+  kind: "pr" | "ticket";
+}
+
+/**
+ * The one text that turns the failed facts of a UX review into finding lines.
+ * The severity rule is here: for a pr, task_flow and access are Major; for a
+ * ticket, user_task and testable are Major. Every other fact is Minor. A
+ * false fact with details of `-` is always Minor, because its name is not
+ * known: its line is a "not checked" line.
+ */
+export default function findingLines({ details, kind }: Input) {
+  return `Set found to the finding lines for the failed facts, one line each.
+  Failed facts: ${details}
+  For kind ${kind}: the line starts with "Major: ux: " when its fact name is
+  task_flow or access for a pr, or user_task or testable for a ticket.
+  Otherwise it starts with "Minor: ux: ". Find the fact name in each detail
+  line: for a pr, the word after the first ": " (a colon and a space; a colon
+  in <where>, as in file.ts:12, has no space after it); for a ticket, the
+  first word of the line. For a ticket, put "-: " after the severity, the
+  place of a line with no file. For a pr, keep the detail line as it is.
+  If the failed facts are "-", set found to this one line instead:
+  Minor: ux: not checked: a UX fact failed with no detail. Fix: run the
+  review again.`;
+}

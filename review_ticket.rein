@@ -1,3 +1,7 @@
+import { Failure } from "./failure.struct";
+import { notChecked } from "./errors";
+import { findingLines } from "./finding_lines";
+
 interface Input {
   /** The link of a GitHub issue or a Jira ticket, or the absolute path of a
    * ticket draft file. */
@@ -43,8 +47,8 @@ interface Spec {
 /**
  * Review a ticket or a ticket draft with a UX view, before anyone builds it.
  * A finding is a gap in the ticket, not in code: the line names what to add.
- * A ticket with no user task or no testable criteria is Major. Every other
- * gap is Minor.
+ * The severity rule is in finding_lines.rein: a ticket with no user task or
+ * no testable criteria is Major.
  */
 export default async function reviewTicket({ ticket }: Input) {
   /** What UX gaps does the ticket leave open? */
@@ -57,10 +61,31 @@ export default async function reviewTicket({ ticket }: Input) {
     clear-language-ux. Change nothing.
     Answer the whole Spec struct as one JSON object with every field.`);
 
-  return `Set found to one line per failed fact in these details, or "-"
-    when it is "-": ${spec.details}
-    Pick the severity by the fact name, the first field of the detail line:
-    a line whose fact name is user_task or testable starts with
-    "Major: ux: -: ", and every other line with "Minor: ux: -: ", where the
-    - says the finding has no file. Then write the detail line as it is.`;
+  /** Did the read of the ticket stop on a failed command? */
+  const failed: Failure = await request(`Did the read of ${ticket} stop on a
+    failed command? Answer the Failure struct.`);
+
+  if (failed.failure_kind === "command_failed") {
+    return notChecked(target=ticket, command=failed.command,
+      error_text=failed.error_text, run_code=failed.run_code);
+  }
+
+  /** Do the user task, the states and the feedback pass? */
+  const task_states = spec.user_task && spec.states;
+  const feedback_words = spec.feedback && spec.language;
+  /** Do the access, the destructive actions and the design pass? */
+  const access_actions = spec.access && spec.destructive;
+  const design_testable = spec.design_ref && spec.testable;
+  /** Do the first and the second half pass? */
+  const first_half = task_states && feedback_words;
+  const second_half = access_actions && design_testable;
+  /** Does the information load pass too? */
+  const gaps_closed = second_half && spec.info_load;
+  const all_pass = first_half && gaps_closed;
+
+  if (all_pass) {
+    return `Set found to -.`;
+  }
+
+  return findingLines(details=spec.details, kind="ticket");
 }

@@ -1,5 +1,7 @@
 import { reviewPr } from "./review_pr";
 import { reviewTicket } from "./review_ticket";
+import { Failure } from "./failure.struct";
+import { notChecked } from "./errors";
 
 interface Input {
   /** What to review: the link of a GitHub pull request, the link of a GitHub
@@ -39,6 +41,15 @@ export default async function main({ target }: Input) {
     with its comments; for a Jira ticket, the Jira tools; for a file path,
     the file with your file-reading tool.
     Answer the whole Scope struct as one JSON object with every field.`);
+
+  /** Did the read of the target stop on a failed command? */
+  const failed: Failure = await request(`Did the read of ${target} stop on a
+    failed command? Answer the Failure struct.`);
+
+  if (failed.failure_kind === "command_failed") {
+    return notChecked(target=target, command=failed.command,
+      error_text=failed.error_text, run_code=failed.run_code);
+  }
 
   if (!scope.has_ux) {
     return `Set found to -.`;

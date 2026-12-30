@@ -1,3 +1,7 @@
+import { notChecked } from "./errors";
+import { findingLines } from "./finding_lines";
+import { reviewBrief } from "./review_pr/review_brief";
+
 interface Input {
   /** The link of the pull request to review. */
   pr: string;
@@ -42,36 +46,55 @@ interface Ux {
    * <file> when no one line fits, or - when no file fits. `-` when every
    * fact passed. */
   details: string;
+  /** Did a read of this review stop on a failed command? Only the session
+   * that ran the reads can know it, so the fields of failure.struct.rein
+   * are a part of this answer. A struct can not hold a struct. */
+  failure_kind: "none" | "command_failed";
+  /** The failed command, with no secrets in it. `-` when none. */
+  command: string;
+  /** The first error line only, at most 200 characters. Replace each token,
+   * password, key, cookie and URL credential with [redacted]. Never paste raw
+   * command output. `-` when none. */
+  error_text: string;
+  /** The run code: run `echo "$CLAUDE_CODE_SESSION_ID"` and write what it
+   * prints, never the variable name. When it prints nothing, run
+   * `date -u +%Y%m%dT%H%M%SZ` and write that. `-` when none. */
+  run_code: string;
 }
 
 /**
  * Review the UX of a pull request from its diff, its body, its screenshots
- * and the app code around the change. Severity is decided here: a person who
- * can not finish the task, or can not use it with a keyboard or a screen
- * reader, is Major. Every other gap is Minor.
+ * and the app code around the change. The severity rule is in
+ * finding_lines.rein: a person who can not finish the task, or can not use
+ * it with a keyboard or a screen reader, is Major.
  */
 export default async function reviewPr({ pr }: Input) {
   /** What UX problems does a person meet in this change? */
   const ux: Ux = await request(
     delegate(model=`expert role, in a new agent session for ${pr} only`,
-      task=`Review only ${pr} with a UX view. Change no code and post
-      nothing. Read the diff, the body, the comments, every screenshot and
-      video in them, and the app code around the change. Use the ux skills
-      that fit the change, such as form-field-ux, feedback-state-ux,
-      loading-state-ux, empty-state-ux, destructive-action-ux,
-      modal-dialog-ux, navigation-ia-ux, keyboard-focus-ux, clear-language-ux,
-      text-alternative-ux and content-hierarchy-ux. Judge only what the pull
-      request adds or changes. For info_load, judge the whole screen that the
-      pull request touches, also the parts that it did not change, and let
-      its fix name the item and say remove, shorten or move behind a link.
-      Answer the whole Ux struct as one JSON object with every field.`),
+      task=reviewBrief(pr=pr)),
   );
 
-  return `Set found to one line per failed fact in these details, or "-"
-    when it is "-": ${ux.details}
-    Pick the severity by the fact name: the word right after the first
-    ": " (a colon and a space) of the detail line. A colon inside <where>,
-    as in file.ts:12, has no space after it. A line whose fact name is
-    task_flow or access starts with "Major: ux: ", and every other line
-    with "Minor: ux: ". Then write the detail line as it is.`;
+  if (ux.failure_kind === "command_failed") {
+    return notChecked(target=pr, command=ux.command,
+      error_text=ux.error_text, run_code=ux.run_code);
+  }
+
+  /** Do the flow and the states pass, and the feedback and the wording? */
+  const flow_states = ux.task_flow && ux.states;
+  const feedback_words = ux.feedback && ux.language;
+  /** Do the access and the destructive actions pass, and the consistency? */
+  const access_actions = ux.access && ux.destructive;
+  const consistent = access_actions && ux.consistent;
+  /** Does the information load pass too? */
+  const second_half = consistent && ux.info_load;
+  /** Do the first and the second half pass? */
+  const first_half = flow_states && feedback_words;
+  const all_pass = first_half && second_half;
+
+  if (all_pass) {
+    return `Set found to -.`;
+  }
+
+  return findingLines(details=ux.details, kind="pr");
 }
