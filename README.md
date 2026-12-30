@@ -5,7 +5,7 @@ A [Rein](https://github.com/tupe12334/rein) program. It reviews one pull request
 ## Install
 
 ```sh
-rein install -g github:tupe12334/rein-ux-review#v0.2.0
+rein install -g github:tupe12334/rein-ux-review#v0.2.1
 ```
 
 ## Use
